@@ -311,7 +311,7 @@ ESED:=$(STAGING_DIR_HOST)/bin/sed -E -i -e
 MKHASH:=$(STAGING_DIR_HOST)/bin/mkhash
 # MKHASH is used in /scripts, so we export it here.
 export MKHASH
-CP:=cp -fpR
+CP:=cp -fR
 LN:=ln -sf
 XARGS:=xargs -r
 
@@ -404,7 +404,7 @@ else
   DISABLE_IPV6:=--disable-ipv6
 endif
 
-TAR_OPTIONS:=-xf -
+TAR_OPTIONS:=--no-same-owner -xf -
 
 ifeq ($(CONFIG_BUILD_LOG),y)
   BUILD_LOG:=1

@@ -1,0 +1,13 @@
+#!/bin/sh
+# SG350H v3: keep IPTV multicast-to-unicast services off by default.
+#
+# udpxy ships /etc/config/udpxy with disabled=1 and msd_lite ships
+# /etc/config/msd_lite with enabled=0, so both stay off on their own.
+# xupnpd has NO enable/disable switch in its init script (START=50,
+# unconditional start), so without this file it would start at boot and
+# announce SSDP on br-lan. Disable its init here; to use it later run:
+#   /etc/init.d/xupnpd enable && /etc/init.d/xupnpd start
+# (Same pattern applies to udpxy/msd_lite once their configs are filled in:
+#  set disabled=0 / enabled=1 in /etc/config and /etc/init.d/<svc> enable.)
+[ -x /etc/init.d/xupnpd ] && /etc/init.d/xupnpd disable
+exit 0

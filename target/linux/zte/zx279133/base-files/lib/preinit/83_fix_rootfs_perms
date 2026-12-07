@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Repair rootfs permission modes broken by the build host umask (0007).
+# The 2026-12-01 image shipped /usr/lib as 2750, /etc/passwd and
+# /etc/group as 0640, and /dev nodes as 0600. That made the dynamic
+# loader fail for uid 81 (ubus) because libjson-c.so.5 lives in /usr/lib,
+# so procd's ubus instance exited 127 forever and normal boot hung at
+# "procd: - ubus -". This hook runs in preinit (after 80_mount_root,
+# before procd STATE_UBUS) and repairs the boot-critical modes.
+# All errors are ignored: on a healthy image this is a no-op.
+
+do_fix_rootfs_perms() {
+	# /usr/lib must be traversable by every user: ubusd (uid 81) loads
+	# libjson-c.so.5 from here; same for other non-root services.
+	[ -d /usr/lib ] && chmod 0755 /usr/lib 2>/dev/null || true
+	[ -d /usr/libexec ] && chmod 0755 /usr/libexec 2>/dev/null || true
+	find /usr/lib /usr/libexec -type d \( -perm 0750 -o -perm 2750 \) \
+		-exec chmod 0755 {} + 2>/dev/null || true
+	# Name resolution must be readable by non-root users.
+	[ -f /etc/passwd ] && chmod 0644 /etc/passwd 2>/dev/null || true
+	[ -f /etc/group ] && chmod 0644 /etc/group 2>/dev/null || true
+	# Device nodes procd creates as 0600 (mkdev("*",0600), then the
+	# mknod("/dev/null",0666) fix-up fails with EEXIST, and coldplug
+	# never corrects it on this target).
+	[ -c /dev/null ] && chmod 0666 /dev/null 2>/dev/null || true
+	[ -c /dev/zero ] && chmod 0666 /dev/zero 2>/dev/null || true
+	[ -c /dev/full ] && chmod 0666 /dev/full 2>/dev/null || true
+	[ -c /dev/ptmx ] && chmod 0666 /dev/ptmx 2>/dev/null || true
+	[ -c /dev/random ] && chmod 0666 /dev/random 2>/dev/null || true
+	[ -c /dev/urandom ] && chmod 0666 /dev/urandom 2>/dev/null || true
+	[ -c /dev/tty ] && chmod 0666 /dev/tty 2>/dev/null || true
+}
+
+boot_hook_add preinit_main do_fix_rootfs_perms

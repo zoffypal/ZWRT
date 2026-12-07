@@ -1,0 +1,10 @@
+diff --git a/libs/luci-lib-nixio/src/Makefile b/libs/luci-lib-nixio/src/Makefile
+index 9ddefccf..51b013eb 100644
+--- a/libs/luci-lib-nixio/src/Makefile
++++ b/libs/luci-lib-nixio/src/Makefile
+@@ -80,4 +80,4 @@ clean:
+ 
+ install: compile
+ 	mkdir -p $(DESTDIR)
+-	cp -pR dist/* $(DESTDIR)/
++	cp -fR dist/* $(DESTDIR)/

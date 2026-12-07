@@ -1,0 +1,34 @@
+diff --git a/luci.mk b/luci.mk
+index 429f79da..1c341317 100644
+--- a/luci.mk
++++ b/luci.mk
+@@ -206,25 +206,25 @@ define Package/$(PKG_NAME)/install
+ 
+  ifneq ($(wildcard ${CURDIR}/luasrc),)
+ 	$(INSTALL_DIR) $(1)$(LUCI_LIBRARYDIR)
+-	cp -pR $(PKG_BUILD_DIR)/luasrc/* $(1)$(LUCI_LIBRARYDIR)/
++	$(CP) $(PKG_BUILD_DIR)/luasrc/* $(1)$(LUCI_LIBRARYDIR)/
+ 	$(FIND) $(1)$(LUCI_LIBRARYDIR)/ -type f -name '*.luadoc' | $(XARGS) rm
+ 	$(if $(CONFIG_LUCI_SRCDIET),$(call SrcDiet,$(1)$(LUCI_LIBRARYDIR)/),true)
+ 	$(call SubstituteVersion,$(1)$(LUCI_LIBRARYDIR)/)
+  endif
+  ifneq ($(wildcard ${CURDIR}/ucode),)
+ 	  $(INSTALL_DIR) $(1)$(UCODE_LIBRARYDIR)
+-	  cp -pR $(PKG_BUILD_DIR)/ucode/* $(1)$(UCODE_LIBRARYDIR)/
++	  $(CP) $(PKG_BUILD_DIR)/ucode/* $(1)$(UCODE_LIBRARYDIR)/
+ 	  $(call SubstituteVersion,$(1)$(UCODE_LIBRARYDIR)/)
+  endif
+  ifneq ($(wildcard ${CURDIR}/htdocs),)
+ 	$(INSTALL_DIR) $(1)$(HTDOCS)
+-	cp -pR $(PKG_BUILD_DIR)/htdocs/* $(1)$(HTDOCS)/
++	$(CP) $(PKG_BUILD_DIR)/htdocs/* $(1)$(HTDOCS)/
+ 	$(if $(CONFIG_LUCI_JSMIN),$(call JsMin,$(1)$(HTDOCS)/),true)
+ 	$(if $(CONFIG_LUCI_CSSTIDY),$(call CssTidy,$(1)$(HTDOCS)/),true)
+  endif
+  ifneq ($(wildcard ${CURDIR}/root),)
+ 	$(INSTALL_DIR) $(1)/
+-	cp -pR $(PKG_BUILD_DIR)/root/* $(1)/
++	$(CP) $(PKG_BUILD_DIR)/root/* $(1)/
+  endif
+  ifneq ($(wildcard ${CURDIR}/src),)
+ 	$(call Build/Install/Default)
